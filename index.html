@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Cristalo - Jeu de puzzle gratuit de gemmes et de blocs</title>
+<meta name="description" content="Cristalo : jeu de puzzle gratuit en ligne. Posez des gemmes sur une grille 9x9, effacez lignes, colonnes et carrés, utilisez les bombes et relevez le défi du jour.">
+<meta name="google-adsense-account" content="ca-pub-6962290445113581">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1fb;--panel:#dfe5f7;--e1:#cfd7ee;--e2:#c3ccea;--text:#1d2340;--muted:#5b6490;--acc:#3d6bff;--gh:rgba(61,107,255,.4)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10142b;--panel:#1a2042;--e1:#262e5c;--e2:#2d3668;--text:#eef1ff;--muted:#9aa4d6;--gh:rgba(120,160,255,.45)}}
+:root[data-theme=dark]{--bg:#10142b;--panel:#1a2042;--e1:#262e5c;--e2:#2d3668;--text:#eef1ff;--muted:#9aa4d6;--gh:rgba(120,160,255,.45)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;display:flex;justify-content:center;user-select:none;touch-action:none;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.w{width:min(94vw,430px);display:flex;flex-direction:column;gap:9px;padding:10px 0}
+.top{display:flex;justify-content:space-between;align-items:flex-end}
+.l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.sc{font-size:38px;font-weight:800;line-height:1}.bs{font-size:20px;font-weight:700;text-align:right}
+.bar{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+button{border:0;border-radius:10px;font-weight:700;cursor:pointer;color:#fff;background:var(--acc);padding:11px 24px;font-size:16px}
+.ib{padding:6px 10px;font-size:13px;background:var(--panel);color:var(--text)}.ib.on{background:var(--acc);color:#fff}
+#b{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;background:var(--panel);padding:4px;border-radius:14px;aspect-ratio:1}
+#b.arm{outline:3px solid #ff5a5f}
+.c{border-radius:5px;background:var(--e1)}.c.o{background:var(--e2)}
+.c.f{box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 3px 0 rgba(255,255,255,.4),inset 0 0 8px rgba(255,255,255,.2)}
+.c.g{background:var(--gh)}.c.p{animation:p .3s forwards}
+@keyframes p{50%{transform:scale(1.2);filter:brightness(1.8)}100%{transform:scale(0);opacity:0}}
+.pw{display:flex;gap:8px;justify-content:center}
+#t{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;height:112px}
+.s{background:var(--panel);border-radius:14px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+.pg{display:grid;gap:2px}.pg div{border-radius:4px}
+#fl{position:fixed;pointer-events:none;z-index:9;display:grid;gap:2px}#fl div{border-radius:5px}
+#ov{position:fixed;inset:0;background:rgba(10,14,40,.75);display:none;align-items:center;justify-content:center;z-index:20}
+#ov.s1{display:flex}.cd{background:var(--panel);padding:26px 30px;border-radius:20px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.cd h2{margin:0}.cd p{margin:0;color:var(--muted)}
+#tt{position:fixed;left:0;right:0;top:30%;text-align:center;font-size:30px;font-weight:900;color:var(--acc);pointer-events:none;opacity:0;z-index:10;text-shadow:0 2px 8px rgba(0,0,0,.3)}
+#tt.on{animation:t 1s}@keyframes t{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:translateY(-30px)}}
+.ft{text-align:center;font-size:12px}.ft a{color:var(--muted)}
+</style></head><body>
+<div class="w">
+<div class="top"><div><div class="l">Score</div><div class="sc" id="sc">0</div></div><div><div class="l" style="text-align:right">Record</div><div class="bs" id="bs">0</div></div></div>
+<div class="bar"><button class="ib" data-m="libre">Libre</button><button class="ib" data-m="aventure">Aventure</button><button class="ib" data-m="daily">Défi du jour</button><button class="ib" id="snd">🔊</button><button class="ib" id="th">🌓</button></div>
+<div class="l" id="goal" style="text-align:center;min-height:14px"></div>
+<div id="b"></div>
+<div class="pw"><button class="ib" id="bomb">💣 ×1</button><button class="ib" id="undo">↩ ×1</button></div>
+<div id="t"></div>
+<div class="l" style="text-align:center">Glissez une pièce • touchez-la pour la tourner</div>
+<div class="ft"><a href="comment-jouer.html">Comment jouer</a> · <a href="strategies.html">Stratégies</a> · <a href="a-propos.html">À propos</a> · <a href="contact.html">Contact</a> · <a href="politique-confidentialite.html">Confidentialité</a></div>
+</div>
+<div id="tt"></div>
+<div id="ov"><div class="cd"><h2 id="oh">Partie terminée</h2><p>Score : <b id="fs">0</b></p><button id="sh">Défier un ami</button><button id="rs" style="background:var(--e1);color:var(--text)">Rejouer</button></div></div>
+<script>
+const COL=["#ff4d6d","#ff9f1c","#ffd23f","#2fd47a","#27c4f5","#7b6cff","#e05bd6"],N=9;
+const SH=["1","11","111","1111","11111","11/11","111/111/111","1/11","11/1","111/1","111/001/001","011/110","010/111","11/01/01","111/101","1/1/11","11/10/11","1111/1000","0110/1111"];
+let mode="libre",lvl=1,target=300,snd=true,ac,R=Math.random,g,pcs,sc,st,best=0,bombs=1,undos=1,snap=null,armed=false,over=false,dr=null;
+const $=i=>document.getElementById(i),B=$("b"),T=$("t"),cells=[];
+try{best=+localStorage.getItem("cr-best")||0}catch(e){}$("bs").textContent=best;
+function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+for(let i=0;i<81;i++){const d=document.createElement("div"),r=i/9|0,c=i%9;d.className="c"+(((r/3|0)+(c/3|0))%2?" o":"");d.onclick=()=>{if(armed)useBomb(r,c)};B.appendChild(d);cells.push(d)}
+const parse=s=>s.split("/").flatMap((r,y)=>[...r].flatMap((ch,x)=>ch=="1"?[[y,x]]:[]));
+const dim=c=>[Math.max(...c.map(a=>a[0]))+1,Math.max(...c.map(a=>a[1]))+1];
+function rot(c){const h=dim(c)[0];return c.map(([y,x])=>[x,h-1-y])}
+const fit=(c,r,k)=>c.every(([y,x])=>r+y>=0&&k+x>=0&&r+y<N&&k+x<N&&!g[r+y][k+x]);
+function any(c){let q=c;for(let i=0;i<4;i++){for(let r=0;r<N;r++)for(let k=0;k<N;k++)if(fit(q,r,k))return true;q=rot(q)}return false}
+const mk=()=>({c:parse(SH[R()*SH.length|0]),k:1+(R()*7|0)});
+function nset(){let s,t=0;do{s=[mk(),mk(),mk()];t++}while(t<30&&!s.some(p=>any(p.c)));pcs=s}
+function beep(f,d,ty){if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type=ty||"sine";o.frequency.value=f;v.gain.setValueAtTime(.15,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
+function toast(t){const e=$("tt");e.textContent=t;e.classList.remove("on");void e.offsetWidth;e.classList.add("on")}
+function draw(){
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const e=cells[r*9+c],v=g[r][c];e.classList.remove("g","p");e.classList.toggle("f",!!v);e.style.background=v?COL[v-1]:""}
+ $("sc").textContent=sc;$("bomb").textContent="💣 ×"+bombs;$("undo").textContent="↩ ×"+undos;$("snd").textContent=snd?"🔊":"🔇";
+ $("goal").textContent=mode=="aventure"?`Niveau ${lvl} — objectif : ${sc}/${target}`:mode=="daily"?"Défi du jour — même partie pour tous":"";
+ document.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m==mode));B.classList.toggle("arm",armed);
+}
+function tray(){T.innerHTML="";pcs.forEach((p,i)=>{const s=document.createElement("div");s.className="s";if(p){const[h,w]=dim(p.c),z=Math.min(24,Math.floor(86/Math.max(h,w,3))),q=document.createElement("div");q.className="pg";q.style.gridTemplateColumns=`repeat(${w},${z}px)`;q.style.gridAutoRows=z+"px";for(let y=0;y<h;y++)for(let x=0;x<w;x++){const d=document.createElement("div");if(p.c.some(a=>a[0]==y&&a[1]==x))d.style.background=COL[p.k-1];q.appendChild(d)}s.appendChild(q);s.onpointerdown=e=>pd(e,i)}T.appendChild(s)})}
+function pd(e,i){if(over||dr)return;e.preventDefault();dr={i,sx:e.clientX,sy:e.clientY,mv:false,pos:null}}
+function pm(e){if(!dr)return;if(!dr.mv){if(Math.hypot(e.clientX-dr.sx,e.clientY-dr.sy)<8)return;dr.mv=true;const p=pcs[dr.i],[h,w]=dim(p.c),a=cells[0].getBoundingClientRect(),b=cells[1].getBoundingClientRect();dr.pt=b.left-a.left;dr.h=h;dr.w=w;const f=document.createElement("div");f.id="fl";f.style.gridTemplateColumns=`repeat(${w},${dr.pt-2}px)`;f.style.gridAutoRows=dr.pt-2+"px";for(let y=0;y<h;y++)for(let x=0;x<w;x++){const d=document.createElement("div");if(p.c.some(q=>q[0]==y&&q[1]==x))d.style.background=COL[p.k-1];f.appendChild(d)}document.body.appendChild(f);dr.f=f}
+ const a=cells[0].getBoundingClientRect(),x=e.clientX-dr.w*dr.pt/2,y=e.clientY-dr.h*dr.pt-55;dr.f.style.left=x+"px";dr.f.style.top=y+"px";
+ cells.forEach(c=>c.classList.remove("g"));const c=Math.round((x-a.left)/dr.pt),r=Math.round((y-a.top)/dr.pt),p=pcs[dr.i];
+ if(fit(p.c,r,c)){dr.pos=[r,c];p.c.forEach(([yy,xx])=>cells[(r+yy)*9+c+xx].classList.add("g"))}else dr.pos=null}
+function pu(){if(!dr)return;const d=dr;dr=null;cells.forEach(c=>c.classList.remove("g"));if(!d.mv){pcs[d.i].c=rot(pcs[d.i].c);beep(400,.05);tray();return}d.f.remove();if(d.pos)place(d.i,d.pos[0],d.pos[1])}
+addEventListener("pointermove",pm);addEventListener("pointerup",pu);addEventListener("pointercancel",pu);
+function save(){snap=JSON.stringify({g,pcs,sc,st,bombs})}
+function place(i,r,c){
+ save();const p=pcs[i];p.c.forEach(([y,x])=>g[r+y][c+x]=p.k);sc+=p.c.length;pcs[i]=null;beep(260,.08);vib(15);
+ const S=new Set();let n=0;
+ for(let a=0;a<N;a++){if(g[a].every(v=>v)){n++;for(let b=0;b<N;b++)S.add(a*9+b)}if(g.every(row=>row[a])){n++;for(let b=0;b<N;b++)S.add(b*9+a)}}
+ for(let br=0;br<3;br++)for(let bc=0;bc<3;bc++){let ok=true;for(let y=0;y<3;y++)for(let x=0;x<3;x++)if(!g[br*3+y][bc*3+x])ok=false;if(ok){n++;for(let y=0;y<3;y++)for(let x=0;x<3;x++)S.add((br*3+y)*9+bc*3+x)}}
+ draw();tray();
+ if(n){st++;const gain=n*n*10+(st>1?st*10:0);sc+=gain;beep(500+n*110,.25,"triangle");vib(40);toast(n>1?`COMBO x${n} ! +${gain}`:`+${gain}`);if(n>=3){bombs++;toast(`COMBO x${n} ! +1 💣`)}
+  S.forEach(k=>cells[k].classList.add("p"));setTimeout(()=>{S.forEach(k=>g[k/9|0][k%9]=0);after()},300)}else{st=0;after()}
+}
+function after(){if(pcs.every(p=>!p))nset();
+ if(mode=="aventure"&&sc>=target){lvl++;target=sc+lvl*250;undos++;fill(Math.min(2+lvl*2,16));toast("Niveau "+lvl+" !");beep(880,.4,"square")}
+ if(sc>best){best=sc;$("bs").textContent=best;try{localStorage.setItem("cr-best",best)}catch(e){}}
+ draw();tray();check()}
+function check(){if(pcs.some(p=>p&&any(p.c)))return;if(bombs>0){toast("Plus de place : utilisez une bombe 💣");return}over=true;beep(140,.5,"sawtooth");$("fs").textContent=sc;$("ov").classList.add("s1")}
+function useBomb(r,c){if(!armed||bombs<1)return;save();for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if(y>=0&&x>=0&&y<N&&x<N){if(g[y][x])sc+=5;g[y][x]=0}bombs--;armed=false;beep(120,.3,"sawtooth");vib(60);draw();check()}
+function fill(k){g=Array.from({length:N},()=>Array(N).fill(0));for(let i=0;i<k;i++)g[R()*N|0][R()*N|0]=1+(R()*7|0)}
+function init(){R=mode=="daily"?mul(+new Date().toISOString().slice(0,10).replace(/-/g,"")):Math.random;lvl=1;target=300;sc=0;st=0;bombs=1;undos=1;armed=false;over=false;snap=null;g=Array.from({length:N},()=>Array(N).fill(0));if(mode=="aventure")fill(4);$("ov").classList.remove("s1");nset();draw();tray()}
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;init()});
+$("bomb").onclick=()=>{if(bombs>0&&!over){armed=!armed;draw();if(armed)toast("Touchez une case")}};
+$("undo").onclick=()=>{if(undos>0&&snap&&!over){const s=JSON.parse(snap);g=s.g;pcs=s.pcs;sc=s.sc;st=s.st;bombs=s.bombs;undos--;snap=null;draw();tray()}};
+$("snd").onclick=()=>{snd=!snd;draw()};
+$("th").onclick=()=>{const d=document.documentElement,k=d.dataset.theme?d.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=k?"light":"dark"};
+$("rs").onclick=init;
+$("sh").onclick=async()=>{const t=`J'ai fait ${sc} points sur Cristalo ! Fais mieux :`;try{await navigator.share({text:t,url:location.href})}catch(e){try{await navigator.clipboard.writeText(t+" "+location.href);toast("Lien copié !")}catch(_){}}};
+init();
+</script></body></html>
